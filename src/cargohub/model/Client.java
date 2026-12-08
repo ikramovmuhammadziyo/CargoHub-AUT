@@ -158,6 +158,27 @@ public class Client implements Persistable {
         this.createdAt = createdAt;
     }
 
+    public Client copy() {
+        Client copy = new Client(id, fullName, companyName, customerType, phone, email,
+                language, creditLimit, createdAt);
+        copy.setIsActive(isActive);
+        copy.setOutstandingBalance(outstandingBalance);
+        return copy;
+    }
+
+    public void restoreFrom(Client src) {
+        this.fullName = src.fullName;
+        this.companyName = src.companyName;
+        this.customerType = src.customerType;
+        this.phone = src.phone;
+        this.email = src.email;
+        this.language = src.language;
+        this.isActive = src.isActive;
+        this.creditLimit = src.creditLimit;
+        this.outstandingBalance = src.outstandingBalance;
+        this.createdAt = src.createdAt;
+    }
+
     public String displayName() {
         return companyName != null && !companyName.isBlank() ? companyName : fullName;
     }

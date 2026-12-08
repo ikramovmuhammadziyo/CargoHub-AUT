@@ -9,6 +9,7 @@ import cargohub.model.exception.ValidationException;
 import cargohub.service.ClientService;
 import cargohub.ui.AbstractScreen;
 import cargohub.ui.TablePrinter;
+import cargohub.util.RecentClientStack;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -16,9 +17,27 @@ import java.util.List;
 import java.util.Locale;
 
 public class ClientScreen extends AbstractScreen {
+    /** Static array #2 — table columns are fixed at compile time. */
     private static final String[] HEADERS =
             {"ID", "Client", "Contact", "Outstanding", "Lang", "Status", "Since"};
     private static final boolean[] RIGHT_COLS = {false, false, false, true, false, false, false};
+
+    public static int headerIndex(String name) {
+        for (int i = 0; i < HEADERS.length; i++) {
+            if (HEADERS[i].equalsIgnoreCase(name)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    public static int headerCount() {
+        return HEADERS.length;
+    }
+
+    public static String headerAt(int index) {
+        return HEADERS[index];
+    }
 
     private final User user;
     private String search = "";
@@ -82,6 +101,10 @@ public class ClientScreen extends AbstractScreen {
                     }
                 }
                 case "v" -> viewClient();
+                case "u" -> undoEdit();
+                case "h" -> reopenLastViewed();
+                case "w" -> nextWelcomeCall();
+                case "x" -> nextDispatch();
                 case "s" -> {
                     search = prompt("Search (name, phone or email): ");
                 }
@@ -103,8 +126,60 @@ public class ClientScreen extends AbstractScreen {
         if (user.canManageClients()) {
             sb.append("[n] New  [e] Edit  [d] Toggle active  ");
         }
-        sb.append("[v] View  [s] Search  [f] Filter  [c] Clear  [b] Back");
+        sb.append("[v] View  [u] Undo  [h] Last viewed  [w] Welcome call  [x] Dispatch  ");
+        sb.append("[s] Search  [f] Filter  [c] Clear  [b] Back");
         return sb.toString();
+    }
+
+    private void undoEdit() {
+        try {
+            Client restored = ClientService.undoLastEdit();
+            if (restored == null) {
+                info("Nothing to undo (stack is empty).");
+            } else {
+                info("Undid last edit on " + restored.getId() + " " + restored.displayName() + ".");
+            }
+        } catch (IOException e) {
+            showError("Could not write data file: " + e.getMessage());
+        }
+        pause();
+    }
+
+    private void reopenLastViewed() {
+        RecentClientStack history = RecentClientStack.get();
+        if (history.empty()) {
+            info("No recently viewed clients.");
+            pause();
+            return;
+        }
+        String id = history.pop();
+        try {
+            Client c = ClientService.get(id);
+            info("Reopened last viewed: " + c);
+        } catch (NotFoundException e) {
+            showError(e.getMessage());
+        }
+        pause();
+    }
+
+    private void nextWelcomeCall() {
+        String next = ClientService.processNextWelcomeCall();
+        if (next == null) {
+            info("Welcome-call queue is empty.");
+        } else {
+            info("Calling next new client: " + next);
+        }
+        pause();
+    }
+
+    private void nextDispatch() {
+        String next = ClientService.dispatchNextJob();
+        if (next == null) {
+            info("Dispatch board is empty.");
+        } else {
+            info("Warehouse takes next job: " + next);
+        }
+        pause();
     }
 
     private void changeFilter() {
@@ -122,6 +197,7 @@ public class ClientScreen extends AbstractScreen {
         try {
             String id = prompt("Client id: ");
             Client c = ClientService.get(id);
+            RecentClientStack.get().push(c.getId());
             printHeader(c.displayName() + " (" + c.getId() + ")");
             System.out.println(" Full name   : " + value(c.getFullName()));
             System.out.println(" Company     : " + value(c.getCompanyName()));

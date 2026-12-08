@@ -17,6 +17,7 @@ public class MainMenu extends AbstractScreen {
             printHeader("CargoHub - " + user.getRole() + " (" + user.getEmail() + ")");
             if (user.isStaff()) {
                 System.out.println(" [c] Clients");
+                System.out.println(" [o] Operations desk (arrays / stack / queue / deque)");
             } else {
                 System.out.println(" (client modules arrive with Shipments - Phase 1)");
             }
@@ -32,6 +33,13 @@ public class MainMenu extends AbstractScreen {
                     }
                     AbstractScreen screen = new ClientScreen(user);
                     screen.render();
+                }
+                case "o" -> {
+                    if (!user.isStaff()) {
+                        showError("Unknown option.");
+                        continue;
+                    }
+                    new DeskScreen().render();
                 }
                 case "p" -> showProfile();
                 case "l" -> {

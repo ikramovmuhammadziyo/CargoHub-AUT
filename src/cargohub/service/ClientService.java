@@ -6,8 +6,12 @@ import cargohub.model.Language;
 import cargohub.model.exception.NotFoundException;
 import cargohub.model.exception.ValidationException;
 import cargohub.repository.ClientRepository;
+import cargohub.util.AuditLog;
+import cargohub.util.ClientUndoStack;
+import cargohub.util.DispatchBoard;
 import cargohub.util.IdGenerator;
 import cargohub.util.TimeUtil;
+import cargohub.util.WelcomeCallQueue;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -36,6 +40,14 @@ public final class ClientService {
                 creditLimit == null ? 0.0 : creditLimit, TimeUtil.now());
         repo().save(client);
         repo().persist();
+        String label = client.getId() + " " + client.displayName();
+        WelcomeCallQueue.get().offer(label);
+        if (type == CustomerType.B2B) {
+            DispatchBoard.get().addFirst("URGENT " + label);
+        } else {
+            DispatchBoard.get().addLast("NORMAL " + label);
+        }
+        AuditLog.get().addLast("Created client " + label);
         return client;
     }
 
@@ -49,6 +61,7 @@ public final class ClientService {
         if (phone == null || phone.isBlank()) {
             throw new ValidationException("Phone is required.");
         }
+        ClientUndoStack.get().push(client.copy());
         client.setFullName(fullName.trim());
         client.setCompanyName(trim(companyName));
         client.setPhone(phone.trim());
@@ -57,7 +70,39 @@ public final class ClientService {
         client.setCustomerType(type);
         client.setCreditLimit(creditLimit == null ? 0.0 : creditLimit);
         repo().persist();
+        AuditLog.get().addLast("Updated client " + client.getId());
         return client;
+    }
+
+    public static Client undoLastEdit() throws IOException {
+        if (ClientUndoStack.get().empty()) {
+            return null;
+        }
+        Client previous = ClientUndoStack.get().pop();
+        Client current = repo().findById(previous.getId());
+        if (current == null) {
+            return previous;
+        }
+        current.restoreFrom(previous);
+        repo().persist();
+        AuditLog.get().addLast("Undo edit on client " + current.getId());
+        return current;
+    }
+
+    public static String processNextWelcomeCall() {
+        return WelcomeCallQueue.get().poll();
+    }
+
+    public static String dispatchNextJob() {
+        return DispatchBoard.get().removeFirst();
+    }
+
+    public static String cancelLastNormalJob() {
+        return DispatchBoard.get().removeLast();
+    }
+
+    public static ArrayList<Client> allClients() {
+        return new ArrayList<>(repo().findAll());
     }
 
     public static Client get(String id) throws NotFoundException {
@@ -69,13 +114,15 @@ public final class ClientService {
     }
 
     public static void setActive(Client client, boolean active) throws IOException {
+        ClientUndoStack.get().push(client.copy());
         client.setIsActive(active);
         repo().persist();
+        AuditLog.get().addLast("Client " + client.getId() + " active=" + active);
     }
 
     public static List<Client> search(String query, String filter) {
         String q = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
-        List<Client> result = new ArrayList<>();
+        ArrayList<Client> result = new ArrayList<>();
         for (Client c : repo().findAll()) {
             if ("active".equals(filter) && !Boolean.TRUE.equals(c.getIsActive())) {
                 continue;

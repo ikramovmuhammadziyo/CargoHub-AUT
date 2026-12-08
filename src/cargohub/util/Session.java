@@ -13,6 +13,9 @@ public final class Session {
     }
 
     public static void logout() {
+        if (currentUser != null) {
+            AuditLog.get().addLast("Logout " + currentUser.getEmail());
+        }
         currentUser = null;
     }
 

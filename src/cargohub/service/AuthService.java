@@ -4,6 +4,9 @@ import cargohub.model.User;
 import cargohub.model.exception.AuthException;
 import cargohub.model.exception.ValidationException;
 import cargohub.repository.UserRepository;
+import cargohub.util.AuditLog;
+import cargohub.util.FailedLoginQueue;
+import cargohub.util.SeedData;
 import cargohub.util.Session;
 
 import java.io.IOException;
@@ -18,9 +21,14 @@ public final class AuthService {
         }
         User user = UserRepository.getInstance().findByEmail(email);
         if (user == null || !password.equals(user.getPassword())) {
-            throw new AuthException("Invalid email or password.");
+            FailedLoginQueue.get().offer(email);
+            AuditLog.get().addFirst("Failed login for " + email
+                    + (SeedData.isSeededEmail(email) ? " (known demo account)" : ""));
+            throw new AuthException("Invalid email or password. Failed attempts in queue: "
+                    + FailedLoginQueue.get().size());
         }
         Session.login(user);
+        AuditLog.get().addLast("Login " + user.getEmail() + " as " + user.getRole());
         return user;
     }
 

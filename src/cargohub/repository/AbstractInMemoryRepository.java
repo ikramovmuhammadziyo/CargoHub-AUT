@@ -16,6 +16,7 @@ public abstract class AbstractInMemoryRepository<T, ID> implements Repository<T,
 
     @Override
     public List<T> findAll() {
+        // Dynamic array #1 — grows/shrinks with save()/delete(), unlike a fixed T[].
         return new ArrayList<>(store.values());
     }
 

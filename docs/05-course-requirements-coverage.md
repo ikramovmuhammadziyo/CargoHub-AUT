@@ -100,6 +100,25 @@ Format: one entity per line, fields separated by `|` via `Persistable.toLine()/f
 
 ---
 
+## Block F — Arrays, Stack, Queue, Deque (Step 3)
+
+| Item | Where | Why this structure | ≥5 operations | Status |
+|---|---|---|---|---|
+| Static array 1 | `SeedData.SEEDED_EMAILS` | Demo accounts never grow | `length`, index loop, `seededEmailAt`, `isSeededEmail`, `seededCount` | ✅ |
+| Static array 2 | `ClientScreen.HEADERS` | Table columns are fixed | `headerCount`, `headerAt`, `headerIndex`, used by `TablePrinter` | ✅ |
+| Dynamic array 1 | `AbstractInMemoryRepository.findAll()` → `ArrayList` | Client/user store grows | `add` via `save`, `new ArrayList<>(values)`, `size`/`count`, `remove` via `delete` | ✅ |
+| Dynamic array 2 | `ClientService.search()` / `allClients()` | Filtered list grows per query | `add`, `get`, `size`, `isEmpty`, `remove`, `clear` (desk demo) | ✅ |
+| Stack 1 | `ClientUndoStack` in `ClientService.update` | Last edit is undone first (LIFO) | `push`, `pop`, `peek`, `empty`, `search` | ✅ |
+| Stack 2 | `RecentClientStack` on client View | Last viewed client is reopened first | `push`, `pop`, `peek`, `empty`, `search` | ✅ |
+| Queue 1 | `FailedLoginQueue` in `AuthService.login` | Earliest failed attempt reviewed first (FIFO) | `offer`, `poll`, `peek`, `isEmpty`, `size` | ✅ |
+| Queue 2 | `WelcomeCallQueue` on client create | First new client is called first (FIFO) | `offer`, `poll`, `peek`, `isEmpty`, `size` | ✅ |
+| Deque 1 | `DispatchBoard` on client create | B2B urgent at front, B2C at back | `addFirst`, `addLast`, `removeFirst`, `removeLast`, `peekFirst` | ✅ |
+| Deque 2 | `AuditLog` on login/logout/CRUD | Critical events at front, info at back | `addFirst`, `addLast`, `pollFirst`, `peekFirst`, `peekLast` | ✅ |
+
+Demo: staff menu **[o] Operations desk**. Live use: Clients `[u][h][w][x]`, failed logins on bad password.
+
+---
+
 ## Block E — Course module bonuses (not quota'd but graded)
 
 | Module | Item | Where | Status |
