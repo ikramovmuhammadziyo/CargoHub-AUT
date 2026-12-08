@@ -1,0 +1,45 @@
+1. Java Class Requirements
+Consider a minimum of six complex Java classes related to your project.
+
+Each class must contain at least 30 lines of code, include multiple methods/functions, and demonstrate appropriate use of object-oriented programming concepts, such as encapsulation, inheritance, polymorphism, interfaces, and abstraction, where applicable.
+
+2. Time Complexity Analysis
+For the entirety of each class:
+
+Analyze the time complexity.
+
+Add clear, descriptive comments to the code explaining the time complexity of relevant operations and statements.
+
+At the end of each class, include a dedicated comment section explaining how you derived the time complexity.
+Express the results using Big-O notation, such as (O(1)), (O(n)), (O(n\log n)), or (O(n^2)), as appropriate.
+
+3. Space Complexity Analysis
+For each class:
+
+Analyze the auxiliary space required by its methods and algorithms.
+
+Add clear, descriptive comments explaining the memory usage of relevant operations and data structures.
+
+At the end of each class, include a dedicated comment section explaining how you derived the space complexity.
+
+Express the results using Big-O notation.
+
+4. Improve Complexity Analysis
+Choose two cases for Time and 2 cases for Space Complexity and try to improve them. Explain clearly what the problem is and how you improve.
+Implement your solution.
+Note 1: All documentation must be done inside your Java files. Bring the complete Java source code for all six or more classes. Each class must include its own time and space complexity analysis in descriptive comments at the end of the class.
+
+Note 2: Your analysis must be based on the actual implementation of your project. Do not simply write complexity definitions; explain how each result follows from the operations, loops, data structures, and algorithms used in your code.
+
+
+Step 2
+
+Add the following items to your projects:
+
+Create two Static Array with some operation related to that.
+
+Create two dynamic array with some operation related to that.
+
+Create two Stack (with a clear reason why the scenario can be done by Stack, by including at least five functions related to that in a meaningful scenario.
+Create two Queue (with a clear reason why the scenario can be done by Queue, by including at least five functions related to that in a meaningful scenario.
+Create two DeQueue (with a clear reason why the scenario can be done by DeQueue , by including at least five functions related to that in a meaningful scenario.

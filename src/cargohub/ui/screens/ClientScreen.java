@@ -11,7 +11,6 @@ import cargohub.ui.AbstractScreen;
 import cargohub.ui.TablePrinter;
 
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -40,19 +39,25 @@ public class ClientScreen extends AbstractScreen {
                     System.out.println(" No clients yet - create your first one with [n].");
                 }
             } else {
-                List<String[]> table = new ArrayList<>();
-                for (Client c : rows) {
-                    table.add(new String[]{
-                            c.getId(),
-                            c.displayName(),
-                            c.getPhone() == null ? "-" : c.getPhone(),
-                            TablePrinter.money(c.getOutstandingBalance()),
-                            c.getLanguage() == null ? "-" : c.getLanguage().code(),
-                            Boolean.TRUE.equals(c.getIsActive()) ? "active" : "inactive",
-                            c.getCreatedAt() == null ? "-" : c.getCreatedAt().substring(0, Math.min(10, c.getCreatedAt().length()))
-                    });
-                }
-                TablePrinter.print(HEADERS, table, RIGHT_COLS);
+                // Space improvement: do not build a List<String[]> for the whole
+                // table. The source is asked for one cell at a time, so only the
+                // column widths are kept in memory.
+                TablePrinter.print(HEADERS, new TablePrinter.TableSource() {
+                    @Override
+                    public int rowCount() {
+                        return rows.size();
+                    }
+
+                    @Override
+                    public String cell(int row, int column) {
+                        return clientCell(rows.get(row), column);
+                    }
+
+                    @Override
+                    public boolean rightAlign(int column) {
+                        return RIGHT_COLS[column];
+                    }
+                });
                 System.out.println(" " + rows.size() + " client(s)"
                         + (search.isEmpty() ? "" : "  search: \"" + search + "\"")
                         + ("all".equals(filter) ? "" : "  filter: " + filter));
@@ -208,7 +213,60 @@ public class ClientScreen extends AbstractScreen {
         pause();
     }
 
+    private static String clientCell(Client c, int column) {
+        // O(1) per cell: a switch and a field read. The substring only copies
+        // at most 10 characters of the timestamp.
+        return switch (column) {
+            case 0 -> c.getId();
+            case 1 -> c.displayName();
+            case 2 -> c.getPhone() == null ? "-" : c.getPhone();
+            case 3 -> TablePrinter.money(c.getOutstandingBalance());
+            case 4 -> c.getLanguage() == null ? "-" : c.getLanguage().code();
+            case 5 -> Boolean.TRUE.equals(c.getIsActive()) ? "active" : "inactive";
+            case 6 -> c.getCreatedAt() == null ? "-"
+                    : c.getCreatedAt().substring(0, Math.min(10, c.getCreatedAt().length()));
+            default -> "";
+        };
+    }
+
     private static String value(String s) {
         return s == null || s.isBlank() ? "-" : s;
     }
 }
+
+/*
+=====================================================================
+TIME COMPLEXITY - ClientScreen
+=====================================================================
+render()        : O(n * m + n * c) per loop iteration, where n is the number of
+                  clients, m the average field length and c the number of
+                  columns. search() scans and matches the clients (O(n * m)),
+                  then the table prints n rows with c cells each (O(n * c)).
+                  After printing, the method waits for input, which is O(1).
+commands()      : O(1). It appends a fixed set of command labels.
+changeFilter()  : O(1).
+viewClient()    : O(1) average for the lookup + O(1) field printing.
+editClient()    : O(1) average lookup, then form().
+form()          : O(1) for the entered strings; create/update call persist(),
+                  which is O(n). The try/catch blocks do not change the bound.
+toggleActive()  : O(1) lookup + O(n) persist.
+clientCell()    : O(1). A switch selects one field; money() is O(digits).
+value()         : O(length of the string).
+Overall: one screen refresh is O(n * (m + c)), dominated by scanning and
+printing the client list. User actions that save data add the O(n) file write.
+
+=====================================================================
+SPACE COMPLEXITY - ClientScreen
+=====================================================================
+Fields (search/filter/user) : O(1).
+render()        : O(n) for the search result list (n = visible clients) plus
+                  O(c) for the TablePrinter width array. The improvement removed
+                  the old O(n * c) List<String[]> that held every cell; now each
+                  cell is produced on demand.
+viewClient()    : O(1) auxiliary; it prints fields directly.
+form()          : O(1) auxiliary for the entered values.
+toggleActive()  : O(1) auxiliary.
+Overall: O(n + c) auxiliary per refresh, where n is the result size. Before the
+improvement it was O(n * c) because the whole table was materialised.
+=====================================================================
+*/

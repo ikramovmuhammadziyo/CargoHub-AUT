@@ -21,6 +21,7 @@ public class MainMenu extends AbstractScreen {
                 System.out.println(" (client modules arrive with Shipments - Phase 1)");
             }
             System.out.println(" [p] My profile");
+            System.out.println(" [t] Data structures demo");
             System.out.println("------------------------");
             System.out.println(" [l] Log out    [q] Quit");
             String cmd = prompt("> ");
@@ -34,6 +35,10 @@ public class MainMenu extends AbstractScreen {
                     screen.render();
                 }
                 case "p" -> showProfile();
+                case "t" -> {
+                    AbstractScreen structures = new DataStructuresScreen();
+                    structures.render();
+                }
                 case "l" -> {
                     return;
                 }
