@@ -1,6 +1,6 @@
 package cargohub;
 
-import cargohub.model.User;
+import cargohub.model.Models.User;
 import cargohub.model.exception.AuthException;
 import cargohub.model.exception.ValidationException;
 import cargohub.repository.ClientRepository;

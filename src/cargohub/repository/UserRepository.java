@@ -1,10 +1,10 @@
 package cargohub.repository;
 
-import cargohub.model.Admin;
-import cargohub.model.ClientUser;
-import cargohub.model.Logist;
-import cargohub.model.Role;
-import cargohub.model.User;
+import cargohub.model.Models.Admin;
+import cargohub.model.Models.ClientUser;
+import cargohub.model.Models.Logist;
+import cargohub.model.Models.Role;
+import cargohub.model.Models.User;
 import cargohub.util.FileStore;
 import cargohub.util.IdGenerator;
 import cargohub.util.SeedData;
@@ -22,7 +22,7 @@ public final class UserRepository extends AbstractInMemoryRepository<User, Strin
     // Time-complexity improvement: a secondary index from email to user.
     // The old findByEmail() scanned every user (O(n) per login). The map makes
     // the common login lookup O(1) average. It is rebuilt on load and kept in
-    // sync by save()/delete().
+
     private final Map<String, User> byEmail = new HashMap<>();
 
     private UserRepository() {
@@ -59,7 +59,7 @@ public final class UserRepository extends AbstractInMemoryRepository<User, Strin
 
     @Override
     public void load() throws IOException {
-        // Reloading should not keep stale index entries from a previous run.
+
         store.clear();
         byEmail.clear();
         try {
@@ -69,7 +69,7 @@ public final class UserRepository extends AbstractInMemoryRepository<User, Strin
                 }
                 try {
                     User user = parse(line);
-                    save(user); // save() also fills the email index
+                    save(user);
                     IdGenerator.noteExisting(user.getId());
                 } catch (RuntimeException e) {
                     System.out.println("! Skipped bad line in " + FILE);
@@ -125,7 +125,7 @@ public final class UserRepository extends AbstractInMemoryRepository<User, Strin
 
     @Override
     public void persist() throws IOException {
-        // Stream the lines instead of copying them into a list first, so the
+
         // auxiliary space stays O(1) rather than O(n).
         FileStore.writeEach(FILE, viewAll(), User::toLine);
     }

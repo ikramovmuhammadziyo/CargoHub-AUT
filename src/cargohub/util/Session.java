@@ -1,6 +1,6 @@
 package cargohub.util;
 
-import cargohub.model.User;
+import cargohub.model.Models.User;
 
 public final class Session {
     private static User currentUser;

@@ -1,8 +1,8 @@
 package cargohub.util;
 
-import cargohub.model.Admin;
-import cargohub.model.ClientUser;
-import cargohub.model.Logist;
+import cargohub.model.Models.Admin;
+import cargohub.model.Models.ClientUser;
+import cargohub.model.Models.Logist;
 import cargohub.repository.UserRepository;
 
 public final class SeedData {

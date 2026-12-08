@@ -26,7 +26,7 @@ public final class IdGenerator {
             int n = Integer.parseInt(id.substring(i + 1));
             counters.merge(id.substring(0, i), n, Math::max);
         } catch (NumberFormatException ignored) {
-            // not an id we manage
+
         }
     }
 }

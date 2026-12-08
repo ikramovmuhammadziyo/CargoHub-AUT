@@ -1,7 +1,8 @@
 package cargohub.ui.screens;
 
-import cargohub.model.User;
+import cargohub.model.Models.User;
 import cargohub.ui.AbstractScreen;
+import cargohub.util.CargoCollections;
 
 public class MainMenu extends AbstractScreen {
     private final User user;
@@ -36,8 +37,8 @@ public class MainMenu extends AbstractScreen {
                 }
                 case "p" -> showProfile();
                 case "t" -> {
-                    AbstractScreen structures = new DataStructuresScreen();
-                    structures.render();
+                    CargoCollections.demoAll();
+                    pause();
                 }
                 case "l" -> {
                     return;

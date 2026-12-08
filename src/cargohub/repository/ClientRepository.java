@@ -1,6 +1,6 @@
 package cargohub.repository;
 
-import cargohub.model.Client;
+import cargohub.model.Models.Client;
 import cargohub.util.FileStore;
 import cargohub.util.IdGenerator;
 

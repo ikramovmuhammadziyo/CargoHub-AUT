@@ -1,9 +1,9 @@
 package cargohub.ui.screens;
 
-import cargohub.model.Client;
-import cargohub.model.CustomerType;
-import cargohub.model.Language;
-import cargohub.model.User;
+import cargohub.model.Models.Client;
+import cargohub.model.Models.CustomerType;
+import cargohub.model.Models.Language;
+import cargohub.model.Models.User;
 import cargohub.model.exception.NotFoundException;
 import cargohub.model.exception.ValidationException;
 import cargohub.service.ClientService;
@@ -40,8 +40,8 @@ public class ClientScreen extends AbstractScreen {
                 }
             } else {
                 // Space improvement: do not build a List<String[]> for the whole
-                // table. The source is asked for one cell at a time, so only the
-                // column widths are kept in memory.
+
+
                 TablePrinter.print(HEADERS, new TablePrinter.TableSource() {
                     @Override
                     public int rowCount() {
@@ -215,7 +215,7 @@ public class ClientScreen extends AbstractScreen {
 
     private static String clientCell(Client c, int column) {
         // O(1) per cell: a switch and a field read. The substring only copies
-        // at most 10 characters of the timestamp.
+
         return switch (column) {
             case 0 -> c.getId();
             case 1 -> c.displayName();

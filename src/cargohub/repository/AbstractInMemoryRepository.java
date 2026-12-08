@@ -10,7 +10,7 @@ import java.util.Map;
 
 public abstract class AbstractInMemoryRepository<T, ID> implements Repository<T, ID> {
 
-    // LinkedHashMap keeps insertion order, so findAll() and file saves stay
+
     // stable and easy to read. Hashing gives O(1) average get/put/remove.
     protected final Map<ID, T> store = new LinkedHashMap<>();
 
@@ -23,7 +23,7 @@ public abstract class AbstractInMemoryRepository<T, ID> implements Repository<T,
     @Override
     public List<T> findAll() {
         // O(n) time and O(n) extra space: this is a defensive copy, so callers
-        // cannot modify the repository by changing the returned list.
+
         return new ArrayList<>(store.values());
     }
 

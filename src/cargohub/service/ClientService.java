@@ -1,8 +1,8 @@
 package cargohub.service;
 
-import cargohub.model.Client;
-import cargohub.model.CustomerType;
-import cargohub.model.Language;
+import cargohub.model.Models.Client;
+import cargohub.model.Models.CustomerType;
+import cargohub.model.Models.Language;
 import cargohub.model.exception.NotFoundException;
 import cargohub.model.exception.ValidationException;
 import cargohub.repository.ClientRepository;

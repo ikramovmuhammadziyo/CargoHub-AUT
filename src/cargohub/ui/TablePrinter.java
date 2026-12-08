@@ -33,8 +33,8 @@ public final class TablePrinter {
         if (rows == null || rows.isEmpty()) {
             return;
         }
-        // Wrap the already-built rows in a source so the width/printing logic
-        // lives in one place.
+
+
         print(headers, new TableSource() {
             @Override
             public int rowCount() {
@@ -67,7 +67,7 @@ public final class TablePrinter {
         for (int i = 0; i < cols; i++) {
             width[i] = headers[i].length();
         }
-        // First pass: measure every column without storing the cells.
+
         int rowCount = source.rowCount();
         for (int r = 0; r < rowCount; r++) {
             for (int c = 0; c < cols; c++) {
@@ -82,7 +82,7 @@ public final class TablePrinter {
         System.out.println(sep);
         printRow(headers, width, null);
         System.out.println(sep);
-        // Second pass: print row by row. No table-sized buffer is created.
+
         for (int r = 0; r < rowCount; r++) {
             printRow(r, source, width);
         }
